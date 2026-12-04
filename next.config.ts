@@ -4,9 +4,15 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   trailingSlash: true,
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
-      new URL("https://i.postimg.cc/TPXvKMJ2/5CB6AEBD-1478-45A2-9965-B00450E8E49A.png"),
-      new URL("https://i.ibb.co/svFJ5j31/BA7-E7-ECC-15-BD-4-A09-8-C38-F6-DDFF78-F076.png")
+      { protocol: "https", hostname: "i.postimg.cc", pathname: "/TPXvKMJ2/**" },
+      { protocol: "https", hostname: "i.ibb.co", pathname: "/svFJ5j31/**" },
+      { protocol: "https", hostname: "encrypted-tbn0.gstatic.com", pathname: "/images" },
+      { protocol: "https", hostname: "desentupidorapaguemenos.com.br", pathname: "/wp-content/uploads/**" },
+      { protocol: "https", hostname: "blog.leroymerlin.com.br", pathname: "/wp-content/uploads/**" },
+      { protocol: "https", hostname: "desentupidorasilvaesilva.com.br", pathname: "/wp-content/uploads/**" }
     ]
   },
   async redirects() {
