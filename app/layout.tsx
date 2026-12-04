@@ -9,7 +9,7 @@ export const metadata:Metadata={
   description:"Desentupidora em São Paulo com atendimento 24 horas para pia, vaso, ralo, esgoto e caixa de gordura. Visita gratuita e orçamento antes do serviço.",
   alternates:{canonical:absoluteUrl("/")},
   robots:{index:site.indexing,follow:true},
-  openGraph:{siteName:site.name,locale:"pt_BR",type:"website"},
+  openGraph:{title:"Desentupidora em São Paulo 24h | Brava",description:"Desentupidora em São Paulo com atendimento 24 horas para pia, vaso, ralo, esgoto e caixa de gordura. Visita gratuita e orçamento antes do serviço.",url:absoluteUrl("/"),siteName:site.name,locale:"pt_BR",type:"website"},
   icons:{icon:"/favicon.svg"}
 };
 export const viewport:Viewport={width:"device-width",initialScale:1,themeColor:"#003b78"};

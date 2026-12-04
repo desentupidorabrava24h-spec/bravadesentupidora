@@ -1,7 +1,7 @@
 const origin=process.env.AUDIT_ORIGIN||"http://127.0.0.1:3000";
 const sitemap=await fetch(`${origin}/sitemap.xml`).then(r=>{if(!r.ok)throw new Error(`Sitemap HTTP ${r.status}`);return r.text()});
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>new URL(x[1]).pathname);
-const expectedCanonicalOrigin=process.env.EXPECTED_CANONICAL_ORIGIN||"https://desentupidorabrava24h.com.br";
+const expectedCanonicalOrigin=process.env.EXPECTED_CANONICAL_ORIGIN||"https://www.desentupidorabrava24h.com.br";
 const titles=new Map();
 const h1s=new Map();
 const errors=[];

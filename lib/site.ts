@@ -3,7 +3,7 @@ const phoneNumber = "11975006171";
 export const site = {
   name: "Brava Desentupidora SP",
   shortName: "Brava Desentupidora",
-  domain: process.env.SITE_URL || "https://desentupidorabrava24h.com.br",
+  domain: process.env.SITE_URL || "https://www.desentupidorabrava24h.com.br",
   phoneDisplay: `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2, -4)}-${phoneNumber.slice(-4)}`,
   phone: `+55${phoneNumber}`,
   whatsapp: `55${phoneNumber}`,
