@@ -21,7 +21,7 @@ export function TagManagerFallback() {
 
 export function SiteTracking() {
   return <>
-    <Script id="brava-google-tracking" strategy="afterInteractive">
+    <Script id="brava-google-tracking" strategy="lazyOnload">
       {`
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
@@ -30,9 +30,9 @@ export function SiteTracking() {
         window.gtag('config', '${analyticsId}');
       `}
     </Script>
-    <Script id="brava-gtm" src={`${tagManagerOrigin}/gtm.js?id=${tagManagerId}`} strategy="afterInteractive" async/>
-    <Script id="brava-ga4" src={`${tagManagerOrigin}/gtag/js?id=${analyticsId}`} strategy="afterInteractive" async/>
-    <Script id="brava-clarity" strategy="afterInteractive">
+    <Script id="brava-gtm" src={`${tagManagerOrigin}/gtm.js?id=${tagManagerId}`} strategy="lazyOnload" async/>
+    <Script id="brava-ga4" src={`${tagManagerOrigin}/gtag/js?id=${analyticsId}`} strategy="lazyOnload" async/>
+    <Script id="brava-clarity" strategy="lazyOnload">
       {`
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -44,7 +44,7 @@ export function SiteTracking() {
     <Script
       id="brava-protect-collector"
       src="https://protect.midiaemarketingdigital.com.br/api/collector?token=e7a8a712-528c-4887-b3dc-0f452ce95f22"
-      strategy="afterInteractive"
+      strategy="lazyOnload"
       async
     />
   </>;
