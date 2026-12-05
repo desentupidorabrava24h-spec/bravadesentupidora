@@ -5,7 +5,7 @@ const configuredSiteUrl = process.env.SITE_URL?.trim();
 export const site = {
   name: "Brava Desentupidora SP",
   shortName: "Brava Desentupidora",
-  domain: (configuredSiteUrl || defaultSiteUrl).replace(/\\/+$/, ""),
+  domain: configuredSiteUrl || defaultSiteUrl,
   phoneDisplay: `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2, -4)}-${phoneNumber.slice(-4)}`,
   phone: `+55${phoneNumber}`,
   whatsapp: `55${phoneNumber}`,

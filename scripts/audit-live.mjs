@@ -4,10 +4,10 @@ const errors = [];
 const titles = new Map();
 const h1s = new Map();
 
-const sitemapResponse = await fetch(`${origin}/sitemap.xml`);
+const sitemapResponse = await fetch(new URL("/sitemap.xml", origin));
 if (!sitemapResponse.ok) throw new Error(`Sitemap HTTP ${sitemapResponse.status}`);
 const sitemap = await sitemapResponse.text();
-const rawUrls = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(match => match[1].trim());
+const rawUrls = sitemap.split("<loc>").slice(1).map(part => part.split("</loc>")[0].trim()).filter(Boolean);
 const seenUrls = new Set();
 const urls = [];
 
@@ -27,13 +27,14 @@ for (const rawUrl of rawUrls) {
 
 if (!urls.includes("/")) errors.push("Homepage ausente do sitemap");
 
-const robotsResponse = await fetch(`${origin}/robots.txt`);
+const robotsResponse = await fetch(new URL("/robots.txt", origin));
 if (!robotsResponse.ok) errors.push(`robots.txt HTTP ${robotsResponse.status}`);
 const robots = robotsResponse.ok ? await robotsResponse.text() : "";
-if (!/User-agent:\\s*\\*/i.test(robots)) errors.push("robots.txt sem regra geral para User-agent: *");
-if (!/Allow:\\s*\\//i.test(robots)) errors.push("robots.txt não libera o rastreamento público");
+const robotsLower = robots.toLowerCase();
+if (!robotsLower.includes("user-agent: *")) errors.push("robots.txt sem regra geral para User-agent: *");
+if (!robotsLower.includes("allow: /")) errors.push("robots.txt não libera o rastreamento público");
 if (!robots.includes(`Sitemap: ${expectedCanonicalOrigin}/sitemap.xml`)) errors.push("robots.txt aponta para sitemap incorreto ou sem domínio oficial");
-if (/Disallow:\\s*\\//i.test(robots)) errors.push("robots.txt bloqueia o site inteiro");
+if (robotsLower.includes("disallow: /")) errors.push("robots.txt bloqueia o site inteiro");
 
 let redirectCount = 0;
 let noindexCount = 0;
@@ -45,15 +46,15 @@ for (const path of urls) {
     redirectCount++;
     errors.push(`${path}: redirecionamento até ${response.url}`);
   }
-  if (/noindex/i.test(response.headers.get("x-robots-tag") || "")) {
+  if ((response.headers.get("x-robots-tag") || "").toLowerCase().includes("noindex")) {
     noindexCount++;
     errors.push(`${path}: X-Robots-Tag contém noindex`);
   }
 
-  const title = html.match(/<title>(.*?)<\\/title>/i)?.[1]?.replace(/&amp;/g, "&").trim();
-  const h1 = html.match(/<h1[^>]*>(.*?)<\\/h1>/i)?.[1]?.replace(/<[^>]+>/g, "").trim();
-  const canonical = html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1]
-    || html.match(/<link[^>]*href=["']([^"']+)["'][^>]*rel=["']canonical["']/i)?.[1];
+  const title = html.match(new RegExp("<title>(.*?)</title>", "i"))?.[1]?.replaceAll("&amp;", "&").trim();
+  const h1 = html.match(new RegExp("<h1[^>]*>(.*?)</h1>", "i"))?.[1]?.replace(new RegExp("<[^>]+>", "g"), "").trim();
+  const canonical = html.match(new RegExp("<link[^>]*rel=[\"']canonical[\"'][^>]*href=[\"']([^\"']+)[\"']", "i"))?.[1]
+    || html.match(new RegExp("<link[^>]*href=[\"']([^\"']+)[\"'][^>]*rel=[\"']canonical[\"']", "i"))?.[1];
 
   if (!title) errors.push(`${path}: sem title`);
   else if (titles.has(title)) errors.push(`${path}: title duplicado com ${titles.get(title)}`);
@@ -75,8 +76,8 @@ for (const path of urls) {
     }
   }
 
-  if (!html.includes('application/ld+json')) errors.push(`${path}: sem JSON-LD`);
-  if (!html.includes('FAQPage')) errors.push(`${path}: sem schema FAQPage`);
+  if (!html.includes("application/ld+json")) errors.push(`${path}: sem JSON-LD`);
+  if (!html.includes("FAQPage")) errors.push(`${path}: sem schema FAQPage`);
   if (!html.includes("Perguntas frequentes") && !html.includes("Perguntas sobre desentupimento")) {
     errors.push(`${path}: sem FAQ visível`);
   }
@@ -101,7 +102,7 @@ console.log(JSON.stringify({
 }, null, 2));
 
 if (errors.length) {
-  console.error(errors.join("\\n"));
+  console.error(errors.join(String.fromCharCode(10)));
   process.exit(1);
 }
 console.log(`Auditoria HTTP concluída: ${urls.length} URLs sem erros de status, canonical, metadados, JSON-LD, FAQ ou formulário.`);
